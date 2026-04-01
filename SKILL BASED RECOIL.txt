@@ -1,0 +1,15 @@
+float timeFiring = 0f;
+
+void UpdateRecoil() {
+    if (isFiring) {
+        timeFiring += Time.deltaTime;
+        // The recoil gets progressively harder based on the curve
+        float recoilX = weaponData.recoilPatternX.Evaluate(timeFiring);
+        float recoilY = weaponData.recoilPatternY.Evaluate(timeFiring);
+        
+        // Apply to camera directly
+        playerCamera.transform.localRotation *= Quaternion.Euler(-recoilY, recoilX, 0);
+    } else {
+        timeFiring = 0f; // Reset when they stop shooting
+    }
+}

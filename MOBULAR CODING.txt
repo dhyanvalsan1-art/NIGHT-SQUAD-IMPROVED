@@ -1,0 +1,15 @@
+using UnityEngine.AddressableAssets;
+using UnityEngine.ResourceManagement.AsyncOperations;
+
+public async void LoadMap(string mapAddress) {
+    // Check if the map is already downloaded; if not, download on the fly
+    AsyncOperationHandle<GameObject> handle = Addressables.LoadAssetAsync<GameObject>(mapAddress);
+    
+    await handle.Task;
+
+    if (handle.Status == AsyncOperationStatus.Succeeded) {
+        Instantiate(handle.Result);
+    } else {
+        Debug.LogError("Map failed to load. Check internet connection.");
+    }
+}

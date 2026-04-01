@@ -1,0 +1,16 @@
+public void ProcessShootRequest(Player shooter, Vector3 direction, float clientTimestamp) {
+    // 1. "Lag Compensation": Rewind all other players to where they were at clientTimestamp
+    ServerSideRewindManager.RewindPlayers(clientTimestamp);
+
+    // 2. Perform the Raycast on the SERVER'S version of the world
+    if (Physics.Raycast(shooter.Muzzle.position, direction, out RaycastHit hit)) {
+        if (hit.collider.CompareTag("Player")) {
+            ApplyDamage(hit.collider.GetComponent<Player>(), shooter.DamageValue);
+            // Notify clients of the confirmed hit
+            NotifyHit(shooter, hit.point);
+        }
+    }
+
+    // 3. Restore players to current time
+    ServerSideRewindManager.RestorePlayers();
+}

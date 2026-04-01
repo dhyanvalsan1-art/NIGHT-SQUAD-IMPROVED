@@ -1,0 +1,82 @@
+using UnityEngine;
+using TMPro;
+
+public class TacticalComms : MonoBehaviour {
+    [Header("UI Feedback")]
+    public TextMeshProUGUI commsText; // A small terminal-style text box
+    public Animator commsAnim;       // For a "glitch" or "slide-in" effect
+
+    [Header("Audio Clips")]
+    public AudioClip killConfirmedVO;
+    public AudioClip milestoneReachedVO;
+    public AudioClip couponEarnedVO;
+    private AudioSource speaker;
+
+    void Start() {
+        speaker = GetComponent<AudioSource>();
+        SendComms("SYSTEM INITIALIZED: WELCOME, SOLDIER.");
+    }
+
+    // Call this from your WeaponSystem or GameManager
+    public void OnKillConfirmed(int streak) {
+        if (streak % 5 == 0) {
+            SendComms("EYES ON TARGET. STREAK: " + streak);
+            speaker.PlayOneShot(killConfirmedVO);
+        }
+    }
+
+    public void OnMilestoneUnlocked(string rank) {
+        SendComms("PROTOCOL UPDATED: STATUS CHANGED TO " + rank.ToUpper());
+        speaker.PlayOneShot(milestoneReachedVO);
+    }
+
+    public void OnCouponReceived() {
+        SendComms("ENCRYPTED DATA DECODED: WEAPON COUPON SECURED.");
+        speaker.PlayOneShot(couponEarnedVO);
+    }
+
+    private void SendComms(string message) {
+        commsText.text = "> " + message;
+        if(commsAnim) commsAnim.SetTrigger("Pulse"); 
+        Debug.Log("OPERATOR: " + message);
+    }
+}
+using UnityEngine;
+using System.Collections;
+
+public class RadioCommsSquelch : MonoBehaviour {
+    [Header("Squelch Sounds")]
+    public AudioClip radioIn;  // The "Krrrt" when starting
+    public AudioClip radioOut; // The "Click-shhh" when ending
+    private AudioSource audioSource;
+
+    void Start() => audioSource = GetComponent<AudioSource>();
+
+    // This wraps any VO line with realistic radio noise
+    public IEnumerator PlayTacticalVO(AudioClip voiceLine) {
+        // 1. Open Comms
+        audioSource.PlayOneShot(radioIn);
+        yield return new WaitForSeconds(radioIn.length * 0.8f); // Slight overlap for realism
+
+        // 2. Play the Operator's message
+        audioSource.PlayOneShot(voiceLine);
+        yield return new WaitForSeconds(voiceLine.length);
+
+        // 3. Close Comms
+        audioSource.PlayOneShot(radioOut);
+    }
+}
+public IEnumerator TypeMessage(string fullMessage) {
+    commsText.text = "> ";
+    foreach (char c in fullMessage) {
+        commsText.text += c;
+        // Every character typed makes a tiny 'beep' or 'click'
+        yield return new WaitForSeconds(0.02f); 
+    }
+}
+void OnTriggerExit(Collider other) {
+    if (other.CompareTag("Player")) {
+        SendComms("WARNING: LEAVING MISSION AREA. RETURN IMMEDIATELY.");
+        // Start a 5 second timer to kill the player if they don't return
+    }
+}

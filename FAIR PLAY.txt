@@ -1,0 +1,11 @@
+[CreateAssetMenu(fileName = "WeaponData", menuName = "Guns/Standard")]
+public class WeaponData : ScriptableObject {
+    public float baseDamage = 25f;
+    public float fireRate = 0.1f;
+    public AnimationCurve recoilPattern; // Custom recoil to increase skill gap
+}
+
+public class WeaponController : MonoBehaviour {
+    public WeaponData activeWeapon; // The stats are ALWAYS the same
+    public GameObject visualSkin;   // The skin is JUST a 3D model with no code
+}

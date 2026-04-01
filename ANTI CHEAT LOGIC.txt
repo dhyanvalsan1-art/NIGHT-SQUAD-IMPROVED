@@ -1,0 +1,9 @@
+void CheckForAimBot(Vector3 currentCrosshair, Vector3 targetPosition) {
+    float angleToTarget = Vector3.Angle(currentCrosshair, targetPosition);
+    float snapSpeed = angleToTarget / Time.deltaTime;
+
+    // If a human "snaps" 180 degrees in 0.001 seconds, flag it
+    if (snapSpeed > HUMAN_MAX_POSSIBLE_SPEED) {
+        FlagAccountForReview(playerID, "Suspicious Snap Speed");
+    }
+}
